@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Gxoker UBT Elite V6</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Montserrat:wght@500;700&family=Pyidaungsu:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --primary: #00d2ff; 
+            --secondary: #3a7bd5; 
+            --neon-green: #00ff87;
+            --danger: #ff4757; 
+            --dark: #080e1a;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Montserrat', 'Pyidaungsu', sans-serif; }
+
+        body { 
+            margin: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; color: #fff;
+            background: #080e1a;
+        }
+
+        /* 🟢 Login Screen */
+        #login-screen { position: fixed; inset: 0; z-index: 5000; display: flex; align-items: center; justify-content: center; padding: 15px; background: radial-gradient(circle at center, #1e293b, #080e1a); }
+        .glass-card { background: rgba(15, 23, 42, 0.9); border: 1px solid var(--primary); border-radius: 20px; width: 100%; max-width: 380px; overflow: hidden; box-shadow: 0 0 25px rgba(0, 210, 255, 0.2); }
+        input[type="text"] { width: 100%; padding: 14px; border-radius: 10px; border: 1px solid var(--primary); background: rgba(255,255,255,0.1); color: #fff; font-size: 15px; margin-top: 10px; outline: none; }
+        .start-btn { width: 100%; padding: 18px; border: none; background: linear-gradient(90deg, #00d2ff, #3a7bd5); color: #fff; font-weight: 700; cursor: pointer; font-size: 16px; text-transform: uppercase; }
+
+        /* 🔵 Exam Screen */
+        #exam-screen { display: none; flex-direction: column; height: 100dvh; background: #f8fafc; color: #1e293b; }
+        .ubt-header { display: flex; background: #000; color: #fff; height: 50px; z-index: 10; border-bottom: 2px solid var(--primary); }
+        .h-box { flex: 1; border-right: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 10px; font-family: 'Orbitron'; }
+
+        .main-view { display: flex; flex: 1; overflow: hidden; padding: 10px; gap: 10px; z-index: 5; }
+
+        /* ✨ Neon Border & Background */
+        .q-pane { 
+            flex: 1.3; position: relative; border-radius: 15px; overflow: hidden;
+            border: 3px solid transparent;
+            background: #fff;
+            background-image: linear-gradient(white, white), linear-gradient(90deg, #00d2ff, #00ff87, #00d2ff);
+            background-origin: border-box; background-clip: padding-box, border-box;
+            background-size: 200% 100%;
+            animation: moveBorder 3s linear infinite;
+        }
+        @keyframes moveBorder { 0% { background-position: 0% 0%; } 100% { background-position: 200% 0%; } }
+
+        .q-bg-img {
+            position: absolute; inset: 0;
+            background: url('https://i.imgur.com/EkJK5zz.jpeg') no-repeat center;
+            background-size: cover; opacity: 0.12; pointer-events: none;
+        }
+
+        .q-content-inner { position: relative; z-index: 2; padding: 15px; height: 100%; overflow-y: auto; }
+        .q-image { width: 100%; border-radius: 10px; margin-bottom: 10px; border: 1px solid #ddd; }
+        
+        /* Font Size Reduced for Clarity */
+        .q-text { font-size: 13px; line-height: 1.6; font-weight: 700; color: #000; white-space: pre-line; }
+
+        /* Answer Pane */
+        .a-pane { flex: 1; background: #fff; border-radius: 15px; padding: 15px; overflow-y: auto; border: 1px solid #e2e8f0; }
+        .ans-item { display: flex; align-items: center; padding: 12px; border-radius: 10px; cursor: pointer; margin-bottom: 8px; font-size: 12.5px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; font-weight: 600; }
+        .ans-item.selected { background: var(--secondary); color: #fff; border-color: var(--secondary); }
+        .ans-num { width: 22px; height: 22px; border: 1.5px solid currentColor; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 10px; font-size: 11px; flex-shrink: 0; }
+
+        .ubt-footer { display: flex; height: 60px; background: #000; padding: 10px; gap: 10px; }
+        .f-btn { flex: 1; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; font-size: 11px; border-radius: 10px; background: rgba(255,255,255,0.1); }
+
+        /* Result & Review */
+        #result-screen { position: fixed; inset: 0; z-index: 6000; background: #080e1a; display: none; flex-direction: column; align-items: center; padding: 20px; overflow-y: auto; }
+        .result-card { background: #fff; width: 100%; max-width: 400px; border-radius: 25px; padding: 30px; text-align: center; color: #000; }
+        .rev-card { background: #fff; border-radius: 12px; padding: 15px; margin-bottom: 12px; color: #1e293b; border-left: 6px solid #ddd; width: 100%; max-width: 400px; font-size: 12px; }
+        .rev-correct { border-left-color: var(--neon-green); }
+        .rev-wrong { border-left-color: var(--danger); }
+
+        @media (max-width: 768px) { .main-view { flex-direction: column; } .q-pane { flex: none; height: 48%; } }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="glass-card">
+            <div style="background: #000; padding: 20px; text-align: center; font-family: 'Orbitron'; font-weight: 700; color: var(--primary);">GXOKER UBT EXAM</div>
+            <div style="padding: 25px;">
+                <label style="font-size:11px; color:var(--primary); font-weight: bold;">USER NAME</label>
+                <input type="text" id="c-name" placeholder="Name">
+                <div style="display:flex; gap:15px; margin-top:20px; align-items:center;">
+                    <img id="img-prev" src="https://i.imgur.com/edHMTVH.jpeg" style="width:70px; height:90px; border-radius:10px; border:2px solid var(--primary); object-fit:cover;">
+                    <label for="file-input" style="background:var(--primary); padding:10px 15px; border-radius:8px; cursor:pointer; font-size:10px; font-weight: 900; color:#000;">UPLOAD</label>
+                    <input type="file" id="file-input" accept="image/*" style="display:none;">
+                </div>
+            </div>
+            <button class="start-btn" id="start-btn">BEGIN TEST</button>
+        </div>
+    </div>
+
+    <div id="exam-screen">
+        <div class="ubt-header">
+            <div class="h-box" id="d-name">CANDIDATE</div>
+            <div class="h-box" id="timer-val" style="color:var(--neon-green); font-size: 14px;">20:00</div>
+            <div class="h-box">REMAIN: <span id="rem-count" style="margin-left:5px;">20</span></div>
+        </div>
+        <div class="main-view">
+            <div class="q-pane">
+                <div class="q-bg-img"></div>
+                <div class="q-content-inner" id="q-content"></div>
+            </div>
+            <div class="a-pane" id="ans-list"></div>
+        </div>
+        <div class="ubt-footer">
+            <div class="f-btn" onclick="step(-1)">PREV</div>
+            <div class="f-btn" onclick="step(1)">NEXT</div>
+            <div class="f-btn" id="sub-btn" style="background:var(--danger); border:none;">FINISH</div>
+        </div>
+    </div>
+
+    <div id="result-screen">
+        <div class="result-card">
+            <img id="r-photo" style="width:100px; height:130px; border-radius:12px; border:3px solid var(--secondary); object-fit:cover;">
+            <h2 id="r-name" style="margin: 10px 0 5px; font-family: 'Orbitron'; font-size: 18px;">NAME</h2>
+            <div id="res-score" style="font-size:60px; font-weight:900; color:var(--secondary); line-height:1;">0</div>
+            <p style="font-weight:700; color:#64748b; margin-bottom: 20px;">TOTAL SCORE</p>
+            <button style="width:100%; padding:15px; border-radius:12px; background:#080e1a; color:#fff; border:none; font-weight:bold; cursor:pointer;" onclick="location.reload()">RETAKE</button>
+        </div>
+        <h4 style="color:white; margin:25px 0 10px; font-family:'Orbitron';">REVIEW</h4>
+        <div id="review-list" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>
+    </div>
+
+<script>
+    const questions = [
+        { q: "[1] 다음 그림을 보고 맞는 단어나 문장을 고르십시오.", i: "https://i.imgur.com/JnK9NxV.jpeg", a: ["논에서 기계로 벼를 수확하고 있습니다.", "도심 건물 안 '스마트팜'에서 채소를 재배합니다.", "과수원에서 사다리를 타고 사과를 따고 있습니다.", "비닐하우스에서 땅을 파고 씨앗을 심고 있습니다."], c: 1 },
+        { q: "[2] 다음 그림을 보고 맞는 단어나 문장을 고르십시오.", i: "https://i.imgur.com/xWQqPBf.jpeg", a: ["게임기 앞에서 춤을 추고 있습니다.", "VR 기기를 착용하고 안전 교육을 받습니다.", "눈을 검사하기 위해 안과에 갔습니다.", "3D 영화를 보기 위해 안경을 썼습니다."], c: 1 },
+        { q: "[3] 다음 중 () 부분이 문법적으로 맞는 것을 고르십시오.\n\n① 한국은 겨울이 (춥다더니) 정말 눈이 많이 오네요.\n② 날씨가 (좋다손 치더라도) 집에만 있을 거예요.\n③ 공부를 (하는 척하다가) 잠이 들었어요.\n④ 비빔밥을 (먹느니만 못해서) 라면을 먹었어요.", a: ["1번", "2번", "3번", "4번"], c: 0 },
+        { q: "[4] 다음 중 () 부분이 문법적으로 맞는 것을 고르십시오.\n\n① 영화를 (볼 겸) 친구도 만났어요.\n② 밥을 (먹을락 말락) 배가 불러요.\n③ 노래를 (부를 수밖에 없어서) 불렀어요.\n④ 숙제를 (하기는커녕) 잠만 잤어요.", a: ["1번", "2번", "3번", "4번"], c: 3 },
+        { q: "[5] 빈칸에 들어갈 가장 알맞은 것을 고르십시오.\n\n최근 한국의 자동차 산업은 기름을 사용하는 내연기관차에서 전기를 동력으로 하는 ______차로 빠르게 변화하고 있습니다. 이는 탄소 배출을 줄이는 데 큰 도움이 됩니다.", a: ["경유", "휘발유", "친환경", "중고"], c: 2 },
+        { q: "[6] 빈칸에 들어갈 가장 알맞은 것을 고르십시오.\n\n한국의 _______기술은 세계 최고 수준입니다. 로봇이 수술을 하거나 스마트폰 앱으로 건강 상태를 실시간으로 확인하는 것이 가능해졌습니다.", a: ["섬유", "의료", "목재", "인쇄"], c: 1 },
+        { q: "[7] 다음 단어의 비슷한 말은 무엇입니까?\n[ 물건을 구매하다 ]", a: ["팔다", "사다", "빌리다", "고치다"], c: 1 },
+        { q: "[8] 다음 단어의 반대말은 무엇입니까?\n[ 수출이 감소하다 ]", a: ["증가하다", "정지하다", "이동하다", "조절하다"], c: 0 },
+        { q: "[9] 다음은 한국 근로자들이 가장 중요하게 생각하는 직장 조건에 대한 조사입니다. 옳은 것?", i: "https://i.imgur.com/eC4MP8a.jpeg", a: ["복지 혜택을 가장 중요하게 생각합니다.", "급여(월급)가 가장 중요하다는 응답이 절반에 가깝습니다.", "근무 시간이 인간관계보다 덜 중요합니다.", "월급보다 복지가 더 중요하다고 생각합니다."], c: 1 },
+        { q: "[10] 다음 중 'AI(인공지능)' 기술과 관계가 없는 것은 무엇입니까?", i: "https://i.imgur.com/h25LFW5.jpeg", a: ["스스로 운전하는 자율 주행 자동차", "사람과 대화하는 챗봇", " 사람이 직접 손으로 쓰는 편지", "사용자의 취향에 맞춰 음악을 추천해 주는 앱"], c: 2 },
+        { q: "[11] 다음 글을 읽고 내용과 같은 것을 고르십시오.\n\n\"한국은 고령화 사회로 접어들면서 '실버 산업'이 성장하고 있습니다. 어르신들을 위한 전용 가전제품이나 건강 관리 서비스, 실버 타운 같은 주거 시설이 많아지고 있습니다. 이는 노인들의 삶의 질을 높이는 데 기여하고 있습니다.\"", a: ["한국은 아이들이 점점 많아지는 나라입니다.", "노인들을 위한 서비스와 산업이 발전하고 있습니다.", "노인들은 가전제품을 전혀 사용하지 않습니다.", "실버 산업은 젊은 사람들만을 위한 산업입니다."], c: 1 },
+        { q: "[12] 다음 글을 읽고 내용과 다른 것을 고르십시오.\n\n\"코리아 열풍의 중심인 K-푸드는 맛뿐만 아니라 건강에도 좋다는 인식이 많습니다. 특히 김치나 고추장 같은 '발효 식품'은 면역력을 높여준다고 알려져 전 세계적으로 인기가 높습니다. 최근에는 채식주의자들을 위한 비건 김치도 수출되고 있습니다.\"", a: ["K-푸드는 건강에 좋다는 인식이 있습니다.", "김치는 한국의 대표적인 발효 식품입니다.", "채식주의자들을 위한 김치는 아직 없습니다.", "한국의 발효 식품은 전 세계적으로 인기가 많습니다."], c: 2 },
+        { q: "[13] 어제 고향 집에 전화를 ______ 부모님께서 아주 기뻐하셔서 저도 행복했습니다.", a: ["드렸더니", "드리려고", "드리다가", "드리기는커녕"], c: 0 },
+        { q: "[14] 날씨가 너무 더워서 공부가 손에 _______ 않지만, 합격을 위해서 참고 노력하고 있습니다.", a: ["들지", "잡히지", "오지", "나지"], c: 1 },
+        { q: "[15] 이것은 서울의 중심을 가로지르는 강으로, 강변을 따라 넓은 공원이 조성되어 있습니다. 시민들은 이곳에서 자전거를 타거나 치킨을 시켜 먹으며 휴식을 취합니다.", a: ["한강", "설악산", "경복궁", "명동"], c: 0 },
+        { q: "[16] 이것은 종이 화폐나 동전 대신 스마트폰 앱을 사용하여 결제하는 방식입니다. 지갑이 없어도 어디서든 편리하게 결제할 수 있어 사용자가 계속 늘고 있습니다.", a: ["현금 결제", "간편 결제", "물물 교환", "외상"], c: 1 },
+        { q: "[17] 한국의 추석에는 '강강술래'라는 민속놀이를 합니다. 밝은 보름달 아래에서 여성들이 손에 손을 잡고 동그랗게 원을 만들어 노래를 부르며 빙글빙글 도는 놀이입니다.", a: ["강강술래는 혼자서 하는 놀이입니다.", "강강술래는 추석에 하는 민속놀이입니다.", "강강술래는 남자들만 참여하는 놀이입니다.", "강강술래는 실내에서만 하는 놀이입니다."], c: 1 },
+        { q: "[18] 한국은 분리배출을 엄격하게 하는 나라입니다. 플라스틱, 유리, 종이 등을 나누어 버려야 하며, 음식물 쓰레기는 전용 봉투에 담아 버려야 합니다. 이를 어기면 과태료를 낼 수 있습니다.", a: ["모든 쓰레기를 한꺼번에 버려도 됩니다.", "분리배출을 잘하면 과태료를 냅니다.", "음식물 쓰레기는 아무 봉투에나 담아도 됩니다.", "쓰레기 종류에 따라 나누어 버려야 합니다."], c: 3 },
+        { q: "[19] 물건을 운반할 때 사람이 직접 들지 않고 바퀴가 달린 판 위에 짐을 올려 밀어서 옮기는 도구는 무엇입니까?", a: ["지게차", "손수레", "사다리", "드라이버"], c: 1 },
+        { q: "[20] 스마트폰이나 컴퓨터를 통해 다른 사람과 실시간으로 대화하거나 사진, 영상을 공유하는 서비스를 무엇이라고 합니까?", a: ["SNS", "GPS", "CCTV", "USB"], c: 0 }
+    ];
+
+    let idx = 0, userAns = Array(20).fill(null), clock = 1200, timerId, userPhoto = "https://i.imgur.com/edHMTVH.jpeg";
+
+    document.getElementById('file-input').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if(file) {
+            const reader = new FileReader();
+            reader.onload = (ev) => { userPhoto = ev.target.result; document.getElementById('img-prev').src = userPhoto; };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    document.getElementById('start-btn').addEventListener('click', function() {
+        const nameInput = document.getElementById('c-name');
+        if(!nameInput.value.trim()) { alert("Enter Name!"); return; }
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('exam-screen').style.display = 'flex';
+        document.getElementById('d-name').innerText = nameInput.value.toUpperCase();
+        render();
+        timerId = setInterval(() => {
+            clock--;
+            let m = Math.floor(clock/60), s = clock%60;
+            document.getElementById('timer-val').innerText = `${m}:${s<10?'0':''}${s}`;
+            if(clock <= 0) finish();
+        }, 1000);
+    });
+
+    function render() {
+        const qData = questions[idx];
+        let imgHtml = qData.i ? `<img src="${qData.i}" class="q-image">` : "";
+        document.getElementById('q-content').innerHTML = `
+            <div style="font-size:10px; color:var(--secondary); font-weight:700; margin-bottom:10px;">QUESTION ${idx+1}</div>
+            ${imgHtml}
+            <div class="q-text">${qData.q}</div>`;
+        document.getElementById('ans-list').innerHTML = qData.a.map((opt, i) => `
+            <div class="ans-item ${userAns[idx] === i ? 'selected' : ''}" onclick="pick(${i})">
+                <div class="ans-num">${i+1}</div><div>${opt}</div>
+            </div>`).join('');
+        document.getElementById('rem-count').innerText = 20 - userAns.filter(a => a !== null).length;
+    }
+
+    window.pick = (i) => { userAns[idx] = i; render(); };
+    window.step = (d) => { if(idx+d >= 0 && idx+d < 20) { idx += d; render(); } };
+
+    function finish() {
+        if(!confirm("Submit?")) return;
+        clearInterval(timerId);
+        let correctCount = userAns.filter((ans, i) => ans === questions[i].c).length;
+        let score = correctCount * 5;
+        let name = document.getElementById('c-name').value;
+
+        // Google Sheet Submit
+        const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSc635KCapqu_Zout09qLGWDQPRS2a7PTBa1k2Rpv3WPgDKaxw/formResponse";
+        const formData = new FormData();
+        formData.append("entry.1084540159", name); 
+        formData.append("entry.720567126", score);
+        fetch(FORM_URL, { method: "POST", mode: "no-cors", body: formData });
+
+        document.getElementById('r-name').innerText = name.toUpperCase();
+        document.getElementById('r-photo').src = userPhoto;
+        document.getElementById('res-score').innerText = score;
+
+        let reviewHtml = "";
+        questions.forEach((q, i) => {
+            const isCorrect = userAns[i] === q.c;
+            reviewHtml += `
+                <div class="rev-card ${isCorrect ? 'rev-correct' : 'rev-wrong'}">
+                    <div style="font-weight:700; margin-bottom:5px;">Q${i+1}. ${isCorrect ? '✅' : '❌'}</div>
+                    <div style="margin-bottom:8px;">${q.q.substring(0,60)}...</div>
+                    <div style="font-size:11px;">
+                        <span style="color:${isCorrect ? '#059669' : '#dc2626'}">Me: ${userAns[i] !== null ? q.a[userAns[i]] : 'None'}</span> | 
+                        <span style="color:#2563eb">Ans: ${q.a[q.c]}</span>
+                    </div>
+                </div>`;
+        });
+        document.getElementById('review-list').innerHTML = reviewHtml;
+        document.getElementById('exam-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'flex';
+    }
+
+    document.getElementById('sub-btn').onclick = finish;
+</script>
+</body>
+  </html>
+
